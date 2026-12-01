@@ -64,6 +64,31 @@ def post_result(result):
     return f"retour refusé ({last_error})", len(body)
 
 
+def warmup(config):
+    """Comme le démarrage du serveur Railway (server.py) : télécharge les modèles Essentia
+    et prépare TensorFlow AVANT le premier morceau, sinon le téléchargement entame
+    son budget de temps d'analyse IA (ESSENTIA_RUNTIME_BUDGET_SEC) et il sort sans genre."""
+    from spirit_audio_worker.essentia_pipeline import preload_essentia_runtime
+    from spirit_audio_worker.model_store import try_ensure_model
+
+    started = time.time()
+    models = [
+        config.maest_feature_model, config.effnet_feature_model, config.style_model,
+        config.broad_genre_model, config.mood_model, config.danceability_model,
+        config.engagement_model, config.approachability_model, config.voice_model,
+    ]
+    missing = 0
+    for model in models:
+        if model is not None and try_ensure_model(model, config.model_cache_dir)[0] is None:
+            missing += 1
+    report = preload_essentia_runtime(config)
+    print(
+        f"Modèles Essentia prêts en {round(time.time() - started, 1)} s"
+        f" ({len(report.get('models') or [])} préchargé(s), {missing} indisponible(s))",
+        flush=True,
+    )
+
+
 def main():
     tracks = json.loads(Path(os.environ["TRACKS_FILE"]).read_text(encoding="utf-8"))
     callback = os.environ.get("CALLBACK", "true") == "true"
@@ -71,6 +96,8 @@ def main():
     if results_dir:
         results_dir.mkdir(parents=True, exist_ok=True)
     config = load_config()
+    if tracks:
+        warmup(config)
     version = os.environ.get("ANALYSIS_VERSION") or None
     saved = analyzed = 0
 
