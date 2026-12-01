@@ -21,6 +21,14 @@ musique, ni paroles, ni code de l'application.
 
 ## Workflows
 
+- `analyze.yml` — **analyse audio complète** de chaque morceau importé ou réanalysé
+  (BPM, temps, énergie, sections, voix, genre et ambiance : librosa + Essentia),
+  à la place de l'ancien worker hébergé sur Railway. Lancé par SPIRIT-BEAT
+  (jusqu'à 10 morceaux par run) ; chaque analyse repart dès qu'elle est prête à
+  `POST /api/pipeline/analysis` (gzip), acceptée seulement pour un morceau en cours
+  d'analyse. Code : `analyze/spirit_audio_worker`, **copie conforme** de
+  `workers/audio/spirit_audio_worker` de SPIRIT-BEAT (à recopier après toute
+  modification là-bas). Les modèles Essentia sont gardés en cache Actions.
 - `transcribe.yml` — lancé automatiquement par SPIRIT-BEAT après chaque analyse.
 - `remaster.yml` — prototype de remastering propre à chaque morceau.
 - `overlaps.yml` — repères **Overlap IN / Overlap OUT** de LiveRégie (premier kick,

@@ -1,0 +1,8 @@
+# Mêmes versions que workers/audio/requirements.txt + requirements-essentia.txt de
+# SPIRIT-BEAT (sans fastapi/uvicorn : ici, pas de serveur HTTP).
+numpy>=2.0.0
+librosa>=0.10.2
+soundfile>=0.12.1
+requests>=2.32.0
+scipy>=1.13.0
+essentia-tensorflow
