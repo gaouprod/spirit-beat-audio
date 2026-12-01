@@ -20,9 +20,6 @@ on:
       callback:
         description: "Renvoyer les analyses à SPIRIT-BEAT (true/false)"
         default: "true"
-  # TEMPORAIRE (essai sur la branche, à retirer avant fusion) : 2 morceaux, sans retour.
-  push:
-    branches: [analyse-audio]
 
 permissions:
   contents: read
@@ -51,7 +48,7 @@ jobs:
           cache-dependency-path: analyze/requirements.txt
       - name: Morceaux à traiter
         env:
-          IDS: ${{ inputs.ids || 'cmwvau3c40tv708l7o5s009xk,cmwvatxhh0tpj08l7bxozjaxt' }}
+          IDS: ${{ inputs.ids }}
           OUT_FILE: tracks.json
         run: python fetch_tracks.py
       - name: Modèles Essentia (cache)
@@ -66,6 +63,5 @@ jobs:
       - name: Analyse
         env:
           TRACKS_FILE: tracks.json
-          CALLBACK: ${{ inputs.callback || 'false' }}
-          RESULTS_DIR: analysis-results
+          CALLBACK: ${{ inputs.callback }}
         run: python analyze/run.py
